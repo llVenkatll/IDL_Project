@@ -1,0 +1,22 @@
+# Core
+numpy
+scipy
+torch>=2.0.0
+torchvision
+torchaudio
+
+# Data processing
+h5py
+scikit-image
+Pillow
+
+# Visualization
+matplotlib
+tqdm
+
+# Jupyter
+jupyter
+ipykernel
+
+# Optional: for faster attention (if using CUDA)
+# xformers

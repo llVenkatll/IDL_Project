@@ -1,0 +1,89 @@
+\documentclass{article}
+
+% if you need to pass options to natbib, use, e.g.:
+%     \PassOptionsToPackage{numbers, compress}{natbib}
+% before loading neurips_2019
+
+% ready for submission
+% \usepackage{neurips_2019}
+
+% to compile a preprint version, e.g., for submission to arXiv, add add the
+% [preprint] option:
+%     \usepackage[preprint]{neurips_2019}
+
+% to compile a camera-ready version, add the [final] option, e.g.:
+     \usepackage[final]{style}
+
+% to avoid loading the natbib package, add option nonatbib:
+%     \usepackage[nonatbib]{neurips_2019}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+
+\title{Your Project Title}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to LaTeX to determine where to break the
+% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
+% authors names on the first line, and the last on the second line, try using
+% \AND instead of \And before the third author name.
+
+\author{%
+  name1 \\
+  Department \\
+  \texttt{andrew email} \\
+  \And
+  name2 \\
+  Department \\
+  \texttt{andrew email} \\
+  \And
+  name3 \\
+  Department \\
+  \texttt{andrew email} \\
+}
+
+\begin{document}
+
+\maketitle
+
+\section{Problem Statement}
+Please clearly specify the problem you want to solve. Find at least two recent (in the past 5 years) published research on studying/solving this problem. You will be encouraged to tackle the problem on top of these recent works. 
+
+\section{Data}
+Please list all the dataset you want to use for your project. Explain how the dataset is related to the problem. \textbf{Make sure you have access to it and it is downloadable. You cannot solve any problem if data is not available. } Download the dataset and do some simple analysis on it, e.g. how many data samples are there, what kind of label it provides, how many classes, etc..
+
+\section{Method}
+Please provide some potential directions on how you want to solve the problem. Do not only think of one solution. The method should include the basic knowledge of the potential algorithm (e.g. CNN, Transformer, etc.) and how it will help you solve the problem.
+
+\section{Evaluation}
+How will you know if this project was successful? What metrics will you use to measure how well your project performed and how will you calculate these? What sorts of metrics and datasets do existing works use? Often times many evaluation metrics are synthetic and may not have an intuitive explanation (e.g. mAP, FID, BLEU). Please provide a brief explanation of the evaluation metric(s) you have chosen.
+
+\section{Grading Rubric (Remove this section before submission)}
+Your project proposal should be one to two pages (excluding references). Please cite the works like this \cite{alexander1994template} and these \cite{bower2012book, hasselmo1995dynamics}, and place the corresponding bibtex in main.bib, grading breakdown:
+\begin{itemize}
+    \item Problem Statement \& Motivation
+    \item Background knowledge \& Dataset
+    \item Baseline methods and proposed methods
+    \item Evaluation Metrics
+    \item Formatting and Styles
+\end{itemize}
+
+
+\clearpage
+
+{
+\small
+\bibliographystyle{plain}
+\bibliography{main}
+}
+\newpage
+
+\end{document}
