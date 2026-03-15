@@ -29,6 +29,24 @@ def set_seed(seed: int):
         torch.cuda.manual_seed_all(seed)
 
 
+def print_gpu_info():
+    """Print GPU information if available."""
+    if torch.cuda.is_available():
+        print("\n" + "=" * 60)
+        print("GPU Information")
+        print("=" * 60)
+        print(f"CUDA Version: {torch.version.cuda}")
+        print(f"PyTorch Version: {torch.__version__}")
+        print(f"Number of GPUs: {torch.cuda.device_count()}")
+        for i in range(torch.cuda.device_count()):
+            props = torch.cuda.get_device_properties(i)
+            print(f"\nGPU {i}: {props.name}")
+            print(f"  Memory: {props.total_memory / 1024**3:.1f} GB")
+            print(f"  Compute Capability: {props.major}.{props.minor}")
+            print(f"  Multi-Processor Count: {props.multi_processor_count}")
+        print("=" * 60 + "\n")
+
+
 def parse_args():
     """Parse command line arguments."""
     parser = argparse.ArgumentParser(description="Train DDPM for MRI synthesis")
@@ -127,11 +145,32 @@ def parse_args():
         help="Device (cuda/mps/cpu)",
     )
 
+    # GPU-specific options
+    parser.add_argument(
+        "--no-compile",
+        action="store_true",
+        help="Disable torch.compile (enabled by default on CUDA)",
+    )
+    parser.add_argument(
+        "--compile",
+        action="store_true",
+        help="Enable torch.compile for faster training (PyTorch 2.0+)",
+    )
+    parser.add_argument(
+        "--num-workers",
+        type=int,
+        default=None,
+        help="Number of data loading workers",
+    )
+
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+
+    # Print GPU info first
+    print_gpu_info()
 
     # Set seed
     set_seed(args.seed)
@@ -144,6 +183,8 @@ def main():
     config.data.processed_data_path = args.data_path
     config.data.mat_dir = args.mat_dir
     config.data.image_size = args.image_size
+    if args.num_workers is not None:
+        config.data.num_workers = args.num_workers
 
     # Update model config
     config.model.use_dual_domain = args.use_dual_domain
@@ -157,6 +198,12 @@ def main():
 
     if args.device:
         config.training.device = args.device
+
+    # Handle torch.compile option
+    if args.compile:
+        config.training.use_compile = True
+    elif args.no_compile:
+        config.training.use_compile = False
 
     # Update diffusion config
     config.diffusion.num_timesteps = args.timesteps

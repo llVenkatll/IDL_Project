@@ -61,6 +61,27 @@ class Trainer:
         self.device = torch.device(config.training.device)
         self.ddpm.to(self.device)
 
+        # GPU optimizations
+        if torch.cuda.is_available() and "cuda" in str(self.device):
+            # Enable cuDNN benchmark for faster convolutions
+            if getattr(config.training, 'use_cudnn_benchmark', True):
+                torch.backends.cudnn.benchmark = True
+                print("cuDNN benchmark enabled")
+
+            # Enable TF32 for A100/Ampere GPUs (faster matmul/conv)
+            if getattr(config.training, 'use_tf32', True):
+                torch.backends.cuda.matmul.allow_tf32 = True
+                torch.backends.cudnn.allow_tf32 = True
+                print("TF32 enabled for Ampere GPUs")
+
+            # Optional: torch.compile for PyTorch 2.0+
+            if getattr(config.training, 'use_compile', False):
+                try:
+                    self.ddpm.model = torch.compile(self.ddpm.model, mode="reduce-overhead")
+                    print("torch.compile enabled")
+                except Exception as e:
+                    print(f"torch.compile not available: {e}")
+
         # Optimizer
         self.optimizer = AdamW(
             self.ddpm.model.parameters(),
@@ -254,8 +275,11 @@ class Trainer:
         num_samples = self.config.training.num_samples
         image_size = self.config.data.image_size
 
-        # Generate in small batches to avoid OOM on MPS/limited GPU memory
-        max_batch_size = 4  # Safe batch size for MPS
+        # Generate in batches - larger on CUDA, smaller on MPS
+        if torch.cuda.is_available() and "cuda" in str(self.device):
+            max_batch_size = 16  # A100 can handle more
+        else:
+            max_batch_size = 4  # Safe batch size for MPS
         all_samples = []
 
         print(f"Generating {num_samples} samples (batch size {max_batch_size})...")

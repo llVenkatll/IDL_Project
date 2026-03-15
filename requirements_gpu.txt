@@ -1,0 +1,27 @@
+# Core
+numpy
+scipy
+torch>=2.0.0
+torchvision
+torchaudio
+
+# Data processing
+h5py
+scikit-image
+Pillow
+
+# Visualization
+matplotlib
+tqdm
+
+# Jupyter
+jupyter
+ipykernel
+
+# GPU optimizations (optional but recommended)
+# Uncomment to enable faster attention on A100
+# xformers
+
+# For monitoring GPU usage
+# gpustat
+# nvitop

@@ -14,8 +14,11 @@ class DataConfig:
     processed_data_path: str = "processed_data/mri_dataset.npy"
     image_size: int = 256
     original_kspace_shape: Tuple[int, int] = (270, 256)
-    num_workers: int = 4
+    # Increase workers for GPU cluster
+    num_workers: int = 8 if torch.cuda.is_available() else 4
     pin_memory: bool = True
+    # Prefetch factor for faster data loading
+    prefetch_factor: int = 4
 
 
 @dataclass
@@ -63,9 +66,10 @@ class DiffusionConfig:
 @dataclass
 class TrainingConfig:
     """Training configuration."""
-    batch_size: int = 8
-    gradient_accumulation_steps: int = 4  # Effective batch size = 32
-    learning_rate: float = 1e-4
+    # A100 40GB can handle much larger batches
+    batch_size: int = 32 if torch.cuda.is_available() else 8
+    gradient_accumulation_steps: int = 2 if torch.cuda.is_available() else 4  # Effective batch size = 64
+    learning_rate: float = 2e-4 if torch.cuda.is_available() else 1e-4  # Can use higher LR with larger batch
     weight_decay: float = 0.0
 
     num_epochs: int = 500
@@ -80,9 +84,9 @@ class TrainingConfig:
 
     # Logging and checkpointing
     log_every: int = 100
-    sample_every: int = 50  # Sample every N epochs
-    save_every: int = 50  # Save checkpoint every N epochs
-    num_samples: int = 8  # Reduced for MPS memory constraints
+    sample_every: int = 25  # More frequent samples on GPU
+    save_every: int = 25  # More frequent checkpoints
+    num_samples: int = 16 if torch.cuda.is_available() else 8
 
     # Paths
     checkpoint_dir: str = "checkpoints"
@@ -91,6 +95,11 @@ class TrainingConfig:
 
     # Device
     device: str = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+
+    # GPU optimizations
+    use_cudnn_benchmark: bool = True
+    use_tf32: bool = True  # A100 TensorFloat-32 support
+    use_compile: bool = False  # torch.compile (PyTorch 2.0+) - set True for extra speed
 
 
 @dataclass
